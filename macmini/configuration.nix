@@ -6,6 +6,7 @@
   config,
   lib,
   pkgs,
+  inputs,
   ...
 }:
 
@@ -16,9 +17,16 @@
     ./apple-silicon-support
   ];
 
+  networking.hostName = "photonVision-Sauron";
   # Use the systemd-boot EFI boot loader.
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = false;
+  services.photonvision = {
+    enable = true;
+    version = "v2025.2.1";
+    sha256 = lib.fakeSha256;
+    disableNetworking = true;
+  };
 
   # networking.hostName = "nixos"; # Define your hostname.
 
@@ -28,14 +36,44 @@
   hardware.asahi.peripheralFirmwareDirectory = ./firmware;
   networking.wireless.iwd = {
     enable = true;
-    settings.General.EnableNetworkConfiguration = true;
+    settings.General.EnableNetworkConfiguration = false;
   };
   boot.extraModprobeConfig = ''
     options hid_apple iso_layout=0
   '';
+  # Port configuration, important for photon vision
+  networking.firewall = {
+    allowedTCPPorts = [ 57621 ];
+    allowedUDPPorts = [
+      51820
+      5353
+
+    ];
+    # Clients and peers can use the same port, see listenport
+    allowedUDPPortRanges = [
+      {
+        from = 4000;
+        to = 4007;
+      }
+      {
+        from = 8000;
+        to = 8010;
+      }
+    ];
+    allowedTCPPortRanges = [
+      {
+        from = 4000;
+        to = 4007;
+      }
+      {
+        from = 8000;
+        to = 8010;
+      }
+    ];
+  };
 
   # Set your time zone.
-  # time.timeZone = "Europe/Amsterdam";
+  time.timeZone = "America/Los_Angeles";
 
   # Configure network proxy if necessary
   # networking.proxy.default = "http://user:password@proxy:port/";

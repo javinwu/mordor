@@ -7,15 +7,38 @@
       url = "github:Team-1280/sauron";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    asahi = {
+      url = "github:nix-community/nixos-apple-silicon";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
-    { self, nixpkgs, ... }:
     {
-      nixConfigurations.sauron = nixpkgs.lib.nixosSystem {
+      self,
+      nixpkgs,
+      sauron,
+      asahi,
+      ...
+    }:
+    let
+      lib = nixpkgs.lib;
+      inputs = { inherit nixpkgs sauron asahi; };
+    in
+    {
+      nixosConfigurations.sauron = nixpkgs.lib.nixosSystem {
         system = "aarch64-linux";
+        specialArgs = {
+          inherit inputs;
+        };
         modules = [
-          ./configuration.nix
+          ./macmini/configuration.nix
+          {
+            nixpkgs.overlays = lib.mkAfter [
+              asahi.overlays.apple-silicon-overlay
+              sauron.overlays.default
+            ];
+          }
         ];
       };
     };
