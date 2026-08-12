@@ -30,7 +30,7 @@
             name = "asahi-peripheral-firmware";
 
             nativeBuildInputs = [
-              pkgs'.asahi-fwextract
+              pkgs'.buildPackages.asahi-fwextract
               pkgs.cpio
             ];
 
