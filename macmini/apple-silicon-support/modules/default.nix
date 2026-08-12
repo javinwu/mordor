@@ -24,6 +24,7 @@
           import (pkgs.path) {
             crossSystem.system = "aarch64-linux";
             localSystem.system = cfg.pkgsSystem;
+            config.allowUnsupportedSystem = true;
             overlays = [ cfg.overlay ];
           }
         else

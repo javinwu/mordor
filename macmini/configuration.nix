@@ -17,33 +17,37 @@
     ./apple-silicon-support
   ];
 
-  networking.hostName = "photonVision-Sauron";
+  networking.hostName = "photonvision";
   # Use the systemd-boot EFI boot loader.
   boot.loader.systemd-boot.enable = true;
   boot.loader.efi.canTouchEfiVariables = false;
   services.photonvision = {
     enable = true;
     version = "v2025.2.1";
-    sha256 = lib.fakeSha256;
+    sha256 = "sha256-YG9wyh+MCsv/RBdiFvgrF6Fw/6AnN7OEi4ofkMptfT0=";
     disableNetworking = true;
   };
 
   # networking.hostName = "nixos"; # Define your hostname.
 
   # Configure network connections interactively with nmcli or nmtui.
-  networking.networkmanager.enable = true;
+  networking.networkmanager = {
+    enable = true;
+    wifi.backend = "iwd";
+  };
 
   hardware.asahi.peripheralFirmwareDirectory = ./firmware;
-  networking.wireless.iwd = {
-    enable = true;
-    settings.General.EnableNetworkConfiguration = false;
-  };
+  networking.wireless.iwd.settings.General.EnableNetworkConfiguration = false;
   boot.extraModprobeConfig = ''
     options hid_apple iso_layout=0
   '';
   # Port configuration, important for photon vision
   networking.firewall = {
-    allowedTCPPorts = [ 57621 ];
+    allowedTCPPorts = [
+      22
+      5800
+      57621
+    ];
     allowedUDPPorts = [
       51820
       5353
@@ -137,7 +141,7 @@
   # List services that you want to enable:
 
   # Enable the OpenSSH daemon.
-  # services.openssh.enable = true;
+  services.openssh.enable = true;
 
   # Open ports in the firewall.
   # networking.firewall.allowedTCPPorts = [ ... ];
